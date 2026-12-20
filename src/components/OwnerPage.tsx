@@ -54,7 +54,6 @@ export function OwnerPage() {
   return (
     <main className="page">
       <header className="head">
-        <Link to="/" className="wordmark">{copy.appName}</Link>
         <h1 className="title">
           <label className="visually-hidden" htmlFor="list-title">{copy.myListTitlePlaceholder}</label>
           <input

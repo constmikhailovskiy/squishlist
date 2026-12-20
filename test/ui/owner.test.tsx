@@ -55,6 +55,56 @@ describe("owner page", () => {
     expect(rename).toHaveBeenCalledWith("Для дому");
   });
 
+  it("has no small header line above the title", async () => {
+    const { container } = show();
+    await screen.findByText("Лампа");
+    expect(container.querySelector(".wordmark")).toBeNull();
+    expect(screen.queryByText(copy.appName)).toBeNull();
+  });
+
+  it("adds an item without a link, from my own picture address", async () => {
+    const create = vi.spyOn(api, "createItem").mockResolvedValue(item("d", 4, { title: "Мій малюнок", links: [] }));
+    show();
+    await userEvent.click(await screen.findByRole("button", { name: copy.addNoLink }));
+    await userEvent.type(screen.getByLabelText(copy.addTitle), "Мій малюнок");
+    const pic = screen.getByLabelText(copy.addPictureLink);
+    await userEvent.type(pic, "https://cdn.example/mine.jpg");
+    fireEvent.blur(pic);
+    const img = (await screen.findByAltText("Мій малюнок")) as HTMLImageElement;
+    Object.defineProperty(img, "naturalWidth", { value: 600 });
+    Object.defineProperty(img, "naturalHeight", { value: 900 });
+    fireEvent.load(img);
+    await userEvent.click(screen.getByRole("button", { name: copy.addSave }));
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Мій малюнок", links: [], imageUrl: "https://cdn.example/mine.jpg", imageW: 600, imageH: 900 }),
+    );
+  });
+
+  it("adds an item without a link or picture, leaving the picture to the generator", async () => {
+    const create = vi.spyOn(api, "createItem").mockResolvedValue(item("d", 4, { title: "Мрія", links: [] }));
+    show();
+    await userEvent.click(await screen.findByRole("button", { name: copy.addNoLink }));
+    await userEvent.type(screen.getByLabelText(copy.addTitle), "Мрія");
+    await userEvent.type(screen.getByLabelText(copy.addHint), "a quiet lighthouse");
+    await userEvent.click(screen.getByRole("button", { name: copy.addSave }));
+    const sent = create.mock.calls[0]?.[0];
+    expect(sent).toMatchObject({ title: "Мрія", links: [], imageHint: "a quiet lighthouse" });
+    expect(sent).not.toHaveProperty("imageUrl");
+  });
+
+  it("opens the item's link from a click anywhere on the item, but not from the menu", async () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    show();
+    const tile = await tileOf("Лампа");
+    await userEvent.click(within(tile).getByRole("img"));
+    expect(open).toHaveBeenCalledWith("https://shop.example/a", "_blank", "noopener,noreferrer");
+    await userEvent.click(within(tile).getByText("Тепле світло"));
+    expect(open).toHaveBeenCalledTimes(2);
+    await userEvent.click(within(tile).getByRole("button", { name: copy.more }));
+    expect(open).toHaveBeenCalledTimes(2);
+    expect(within(tile).getByRole("link", { name: "Лампа" })).toHaveAttribute("href", "https://shop.example/a");
+  });
+
   it("shows the share link and the private edit link", async () => {
     show();
     expect(await screen.findByDisplayValue(`${location.origin}/l/${SHARE}`)).toBeInTheDocument();

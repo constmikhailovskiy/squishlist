@@ -18,6 +18,9 @@ const host = (url: string) => {
   }
 };
 
+/** Перше https-посилання позиції — туди веде клік по плитці й назва. */
+export const mainLink = (links: string[]): string | undefined => links.find((l) => l.startsWith("https://"));
+
 export function PictureOf({ image, title }: { image: Picture | null; title: string }) {
   if (!image) return <div className="blank title">{title}</div>;
   return <img src={image.url} alt={title} loading="lazy" decoding="async" />;
@@ -34,11 +37,19 @@ export function HangTag({ item, status, front, back }: { item: Item; status?: St
     <div className="thread" style={{ ["--tilt" as string]: `${tilt(item.id)}deg` }}>
       <div className={flipped ? "tag flipped" : "tag"} {...(status ? { "data-status": status } : {})}>
         <div className="face front" aria-hidden={flipped || undefined}>
-          <h2 className="title">{item.title}</h2>
+          <h2 className="title">
+            {mainLink(item.links) ? (
+              <a className="title-link" href={mainLink(item.links)} target="_blank" rel="noopener noreferrer nofollow">
+                {item.title}
+              </a>
+            ) : (
+              item.title
+            )}
+          </h2>
           {item.note && <p className="note">{item.note}</p>}
           {item.priceUah !== null && item.priceUah !== undefined && <p className="price">{formatUah(item.priceUah)}</p>}
           {item.tags.length > 0 && <p className="tags">{item.tags.map((t) => `#${t}`).join(" ")}</p>}
-          <p className="links">
+          {item.links.length > 0 && <p className="links">
             {item.links
               .filter((l) => l.startsWith("https://"))
               .map((l) => (
@@ -46,7 +57,7 @@ export function HangTag({ item, status, front, back }: { item: Item; status?: St
                   {host(l)} ↗
                 </a>
               ))}
-          </p>
+          </p>}
           {front}
         </div>
         {status !== undefined && (

@@ -1,4 +1,4 @@
-import { createContext, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { columns, GAP_PX, rowSpan } from "../lib/masonry";
 
 type Masonry = { cols: number; colWidth: number };
@@ -40,6 +40,7 @@ export function Tile({
   corner,
   children,
   label,
+  href,
 }: {
   aspect: number;
   wide: boolean;
@@ -48,6 +49,8 @@ export function Tile({
   corner?: ReactNode;
   children: ReactNode;
   label: string;
+  /** Куди веде клік по плитці (перше посилання). Немає — плитка не клікабельна. */
+  href?: string | undefined;
 }) {
   const { cols, colWidth } = useContext(MasonryCtx);
   const span2 = wide && cols >= 3;
@@ -64,9 +67,15 @@ export function Tile({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  // Клік будь-де по плитці відкриває магазин; кнопки, посилання, меню й поля роблять своє.
+  const onClick = (e: MouseEvent<HTMLElement>) => {
+    if (!href) return;
+    if ((e.target as Element).closest("a, button, input, textarea, select, label, form, .menu")) return;
+    window.open(href, "_blank", "noopener,noreferrer");
+  };
   const style: CSSProperties = { gridRowEnd: `span ${rowSpan(width, aspect, tagH)}`, ...(span2 ? { gridColumn: "span 2" } : {}) };
   return (
-    <article className={dim ? "tile dim" : "tile"} style={style} aria-label={label}>
+    <article className={["tile", dim && "dim", href && "clickable"].filter(Boolean).join(" ")} style={style} aria-label={label} onClick={onClick}>
       <div className="picture" style={{ aspectRatio: String(aspect) }}>
         {picture}
         {corner}

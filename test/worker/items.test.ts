@@ -52,10 +52,20 @@ describe("adding items", () => {
     expect((await create(ctx, { ...base, tags: ["a", "b", "c", "d", "e", "f", "g"] })).status).toBe(400);
   });
 
-  it("refuses non-https links, long titles and empty link lists", async () => {
+  it("accepts an item with no link at all", async () => {
+    const { ctx } = await owner();
+    const a = await create(ctx, { title: "Щось своє", links: [] });
+    expect(a.status).toBe(201);
+    expect(((await a.json()) as Item).links).toEqual([]);
+    const b = await create(ctx, { title: "Без поля links" });
+    expect(b.status).toBe(201);
+    expect(((await b.json()) as Item).links).toEqual([]);
+  });
+
+  it("refuses non-https links, long titles and more than three links", async () => {
     const { ctx } = await owner();
     expect((await create(ctx, { ...base, links: ["http://shop.example"] })).status).toBe(400);
-    expect((await create(ctx, { ...base, links: [] })).status).toBe(400);
+    expect((await create(ctx, { ...base, links: ["https://a.example", "https://b.example", "https://c.example", "https://d.example"] })).status).toBe(400);
     expect((await create(ctx, { ...base, title: "x".repeat(121) })).status).toBe(400);
     expect((await create(ctx, { ...base, note: "x".repeat(281) })).status).toBe(400);
   });

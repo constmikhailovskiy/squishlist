@@ -44,6 +44,12 @@ export function AddBar({ onAdded }: { onAdded: (item: Item) => void }) {
     }
   }
 
+  /** Річ без магазину: та сама форма, без посилань; картинка — своя адреса або згенерована. */
+  function withoutLink() {
+    reset();
+    setFound({ links: [] });
+  }
+
   async function save(e: FormEvent) {
     e.preventDefault();
     if (!found) return;
@@ -73,6 +79,7 @@ export function AddBar({ onAdded }: { onAdded: (item: Item) => void }) {
         <label className="visually-hidden" htmlFor="add-url">{copy.addPlaceholder}</label>
         <input id="add-url" type="url" inputMode="url" placeholder={copy.addPlaceholder} value={url} onChange={(e) => setUrl(e.target.value)} required />
         <button type="submit" disabled={busy}>{copy.addFind}</button>
+        <button type="button" onClick={withoutLink}>{copy.addNoLink}</button>
       </form>
       {found && (
         <form className="draft" onSubmit={save}>
@@ -86,7 +93,7 @@ export function AddBar({ onAdded }: { onAdded: (item: Item) => void }) {
                 onError={() => { setImageUrl(""); setSize(null); }}
               />
             ) : (
-              <p className="help">{copy.addNoPicture}</p>
+              <p className="help">{found.links.length ? copy.addNoPicture : copy.addOwnPicture}</p>
             )}
           </div>
           <div className="fields">

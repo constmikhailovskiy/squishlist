@@ -7,7 +7,7 @@ import { allTags, orderByTags } from "../lib/order";
 import { tileAspect } from "../lib/masonry";
 import { copy } from "../copy";
 import { Grid, Tile } from "./Grid";
-import { HangTag, PictureOf } from "./HangTag";
+import { HangTag, mainLink, PictureOf } from "./HangTag";
 
 /** Теги з адреси. Зламаний запис (#tags=%E0) — просто без тегів, а не порожня сторінка. */
 const readTags = () => {
@@ -67,7 +67,6 @@ export function SharePage() {
   return (
     <main className="page">
       <header className="head">
-        <span className="wordmark">{copy.appName}</span>
         <h1 className="title">{data.title || copy.untitled}</h1>
       </header>
       {tags.length > 0 && (
@@ -133,7 +132,7 @@ function VisitorTile({ shareId, item, dim, onStatus }: { shareId: string; item: 
     );
 
   return (
-    <Tile aspect={tileAspect(item)} wide={item.wantMost} dim={dim} picture={<PictureOf image={item.image} title={item.title} />} label={item.title}>
+    <Tile aspect={tileAspect(item)} wide={item.wantMost} dim={dim} picture={<PictureOf image={item.image} title={item.title} />} label={item.title} href={mainLink(item.links)}>
       <HangTag item={item} status={item.status} front={front} back={back} />
       {msg && <p className="error" role="status">{msg}</p>}
     </Tile>

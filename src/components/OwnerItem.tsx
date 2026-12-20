@@ -4,7 +4,7 @@ import { api, ApiError, type ItemPatch } from "../lib/api";
 import { tileAspect } from "../lib/masonry";
 import { copy } from "../copy";
 import { Tile } from "./Grid";
-import { HangTag, PictureOf } from "./HangTag";
+import { HangTag, mainLink, PictureOf } from "./HangTag";
 import { splitTags } from "./AddBar";
 import { priceFromInput } from "../lib/price";
 
@@ -69,7 +69,7 @@ export function OwnerItem({ item, onChange, onRemove, onMove }: Props) {
   );
 
   return (
-    <Tile aspect={tileAspect(item)} wide={item.wantMost} picture={<PictureOf image={item.image} title={item.title} />} corner={corner} label={item.title}>
+    <Tile aspect={tileAspect(item)} wide={item.wantMost} picture={<PictureOf image={item.image} title={item.title} />} corner={corner} label={item.title} href={editing ? undefined : mainLink(item.links)}>
       {editing ? (
         <EditForm item={item} busy={busy} onCancel={() => setEditing(false)} onSave={async (p) => { if (await patch(p)) setEditing(false); }} />
       ) : (

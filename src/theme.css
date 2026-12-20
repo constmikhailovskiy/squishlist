@@ -49,8 +49,7 @@ label { font-size: 13px; color: var(--muted); }
 /* Сторінка */
 .page { max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter) 64px; }
 .head { padding: 28px 0 20px; border-bottom: 1px solid var(--rule); margin-bottom: 20px; }
-.wordmark { font-family: var(--mono); font-size: 13px; color: var(--muted); text-decoration: none; }
-.head h1 { margin: 8px 0 0; font-weight: 400; font-size: clamp(34px, 5.2vw, 56px); line-height: 1.05; letter-spacing: -0.02em; }
+.head h1 { margin: 0; font-weight: 400; font-size: clamp(34px, 5.2vw, 56px); line-height: 1.05; letter-spacing: -0.02em; }
 .title-input { font: inherit; letter-spacing: inherit; background: transparent; border: 0; border-bottom: 1px solid transparent; padding: 0; min-height: 0; }
 .title-input:focus { border-bottom-color: var(--rule); outline: none; }
 .title-input::placeholder { color: var(--muted); }
@@ -92,6 +91,11 @@ label { font-size: 13px; color: var(--muted); }
 .grid { display: grid; grid-auto-rows: 8px; column-gap: 16px; row-gap: 0; align-items: start; }
 .tile { padding-bottom: 16px; transition: opacity 0.25s; }
 .tile.dim { opacity: 0.45; }
+.tile.clickable { cursor: pointer; }
+.tile.clickable .picture img { transition: transform 0.4s ease; }
+.tile.clickable:hover .picture img { transform: scale(1.02); }
+.title-link { text-decoration: none; }
+.title-link:hover { text-decoration: underline; text-underline-offset: 3px; }
 .picture { position: relative; overflow: hidden; border-radius: 2px; background: var(--card); }
 .picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .blank { position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 16px; font-size: 22px; line-height: 1.1; color: var(--muted); }
@@ -142,5 +146,6 @@ label { font-size: 13px; color: var(--muted); }
 .panel input { font-family: var(--mono); font-size: 13px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .tag, .tile { transition: none; }
+  .tag, .tile, .tile .picture img { transition: none; }
+  .tile.clickable:hover .picture img { transform: none; }
 }

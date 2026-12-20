@@ -25,7 +25,8 @@ const tags = z.array(z.string().max(LIMITS.tag)).max(LIMITS.tags * 2);
 export const CreateItem = z.object({
   title: z.string().trim().min(1).max(LIMITS.title),
   note: z.string().trim().max(LIMITS.note).default(""),
-  links: z.array(httpsUrl).min(1).max(LIMITS.links),
+  // Посилання необов'язкові: річ можна додати й без магазину.
+  links: z.array(httpsUrl).max(LIMITS.links).default([]),
   tags: tags.default([]),
   wantMost: z.boolean().default(false),
   imageHint: z.string().trim().max(LIMITS.hint).default(""),
@@ -38,7 +39,7 @@ export const CreateItem = z.object({
 export const PatchItem = z.object({
   title: z.string().trim().min(1).max(LIMITS.title).optional(),
   note: z.string().trim().max(LIMITS.note).optional(),
-  links: z.array(httpsUrl).min(1).max(LIMITS.links).optional(),
+  links: z.array(httpsUrl).max(LIMITS.links).optional(),
   tags: tags.optional(),
   wantMost: z.boolean().optional(),
   imageHint: z.string().trim().max(LIMITS.hint).optional(),

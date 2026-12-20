@@ -121,13 +121,40 @@ describe("visitor page", () => {
     expect(within(a).getByText(/^1\s299 ₴$/)).toBeInTheDocument();
   });
 
+  it("has no small header line above the title", async () => {
+    const { container } = show();
+    await tile("Річ a");
+    expect(container.querySelector(".wordmark")).toBeNull();
+  });
+
+  it("opens the item's shop from a click on the item, but Reserve only reserves", async () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    vi.spyOn(api, "reserve").mockResolvedValue({ status: "mine" });
+    show();
+    const a = await tile("Річ a");
+    await userEvent.click(within(a).getByRole("img"));
+    expect(open).toHaveBeenCalledWith("https://www.shop.example/a", "_blank", "noopener,noreferrer");
+    await userEvent.click(within(a).getByRole("button", { name: copy.reserve }));
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
+  it("doesn't make an item without links clickable", async () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    vi.spyOn(api, "share").mockResolvedValue({ title: "", isOwner: false, items: [{ ...v("a", 1, "available"), links: [] }] });
+    show();
+    const a = await tile("Річ a");
+    await userEvent.click(within(a).getByRole("img"));
+    expect(open).not.toHaveBeenCalled();
+    expect(a.classList.contains("clickable")).toBe(false);
+    expect(within(a).queryByRole("link")).toBeNull();
+  });
+
   it("shows only https links, by host name", async () => {
     show();
     const a = await tile("Річ a");
     const links = within(a).getAllByRole("link");
-    expect(links).toHaveLength(1);
-    expect(links[0]).toHaveTextContent("shop.example ↗");
-    expect(links[0]).toHaveAttribute("href", "https://www.shop.example/a");
+    expect(links.map((l) => l.getAttribute("href"))).toEqual(["https://www.shop.example/a", "https://www.shop.example/a"]);
+    expect(links[1]).toHaveTextContent("shop.example ↗");
   });
 
   it("still shows the list when the browser refuses storage", async () => {
