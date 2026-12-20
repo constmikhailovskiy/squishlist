@@ -1,0 +1,2 @@
+# Copy to .dev.vars for local runs. Test value only; production uses `wrangler secret put INVITE_CODE`.
+INVITE_CODE=local-invite
