@@ -3,19 +3,45 @@
 	"name": "wishlist",
 	"main": "worker/index.ts",
 	"compatibility_date": "2026-11-01",
-	"compatibility_flags": ["nodejs_compat"],
+	"compatibility_flags": [
+		"nodejs_compat"
+	],
 	"assets": {
 		"not_found_handling": "single-page-application",
-		"run_worker_first": ["/api/*", "/img/*"]
+		"run_worker_first": [
+			"/api/*",
+			"/img/*"
+		]
 	},
 	// Created with `wrangler d1 create wishlist`; paste the printed database_id here.
 	"d1_databases": [
-		{ "binding": "DB", "database_name": "wishlist", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+		{
+			"binding": "DB",
+			"database_name": "wishlist",
+			"database_id": "485e50a6-8acc-48d9-874c-12707b044d07",
+			"migrations_dir": "migrations"
+		}
 	],
 	// Created with `wrangler r2 bucket create wishlist-images`.
-	"r2_buckets": [{ "binding": "IMAGES", "bucket_name": "wishlist-images" }],
-	"ai": { "binding": "AI" },
+	"r2_buckets": [
+		{
+			"binding": "IMAGES",
+			"bucket_name": "wishlist-images"
+		}
+	],
+	"ai": {
+		"binding": "AI"
+	},
 	// 60 writes a minute per IP (reserve, undo, add, edit). Reads are not limited.
-	"ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "4201", "simple": { "limit": 60, "period": 60 } }]
+	"ratelimits": [
+		{
+			"name": "RATE_LIMITER",
+			"namespace_id": "4201",
+			"simple": {
+				"limit": 60,
+				"period": 60
+			}
+		}
+	]
 	// INVITE_CODE is a secret: `wrangler secret put INVITE_CODE` (locally: .dev.vars).
 }
