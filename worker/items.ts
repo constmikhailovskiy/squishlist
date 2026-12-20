@@ -44,13 +44,13 @@ export function registerItemRoutes(app: Hono<AppEnv>) {
     }
     await c.env.DB.prepare(
       `INSERT INTO items (id, list_id, position, title, note, links, tags, want_most, image_hint,
-         image_key, image_kind, image_w, image_h, preview_key, preview_w, preview_h, created_at)
-       VALUES (?, ?, (SELECT COALESCE(MAX(position), 0) + 1 FROM items WHERE list_id = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         image_key, image_kind, image_w, image_h, preview_key, preview_w, preview_h, price_uah, created_at)
+       VALUES (?, ?, (SELECT COALESCE(MAX(position), 0) + 1 FROM items WHERE list_id = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
       .bind(
         id, list.id, list.id, body.title, body.note, JSON.stringify(body.links), JSON.stringify(tags), body.wantMost ? 1 : 0, body.imageHint,
         preview?.key ?? null, preview ? "preview" : null, preview?.w ?? null, preview?.h ?? null,
-        preview?.key ?? null, preview?.w ?? null, preview?.h ?? null, c.get("deps").now().toISOString(),
+        preview?.key ?? null, preview?.w ?? null, preview?.h ?? null, body.priceUah ?? null, c.get("deps").now().toISOString(),
       )
       .run();
     // Без картинки — одразу генеруємо (якщо ліміт дозволяє; ні — позиція лишається без картинки).
@@ -80,6 +80,7 @@ export function registerItemRoutes(app: Hono<AppEnv>) {
     if (body.wantMost !== undefined) set("want_most", body.wantMost ? 1 : 0);
     if (body.imageHint !== undefined) set("image_hint", body.imageHint);
     if (body.position !== undefined) set("position", body.position);
+    if (body.priceUah !== undefined) set("price_uah", body.priceUah);
     if (body.useImage === "preview") {
       if (!row.preview_key) return c.json({ error: "no preview" }, 409);
       set("image_key", row.preview_key);

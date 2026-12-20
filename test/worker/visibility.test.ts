@@ -3,7 +3,7 @@ import { viewItems } from "../../worker/visibility";
 import type { Item } from "../../shared/types";
 
 const item = (id: string): Item => ({
-  id, title: id, note: "", links: ["https://x.example"], tags: [], wantMost: false, imageHint: "", image: null, hasPreview: false, position: 1,
+  id, title: id, note: "", links: ["https://x.example"], tags: [], wantMost: false, imageHint: "", image: null, hasPreview: false, priceUah: null, position: 1,
 });
 const items = [item("a"), item("b"), item("c")];
 const reservations = [{ itemId: "a", byHash: "anna" }, { itemId: "b", byHash: "bohdan" }];

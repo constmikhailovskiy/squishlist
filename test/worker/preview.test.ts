@@ -43,12 +43,12 @@ describe("isPublicHttpsUrl", () => {
 describe("POST /api/items/preview", () => {
   it("returns title, picture and the link", async () => {
     const ctx = setup({
-      fetch: fakeFetch({ [PAGE]: () => new Response(`<meta property="og:title" content="Лампа"><meta property="og:image" content="/a.jpg">`, { headers: { "content-type": "text/html; charset=utf-8" } }) }),
+      fetch: fakeFetch({ [PAGE]: () => new Response(`<meta property="og:title" content="Лампа"><meta property="og:image" content="/a.jpg"><meta property="product:price:amount" content="1299.00"><meta property="product:price:currency" content="UAH">`, { headers: { "content-type": "text/html; charset=utf-8" } }) }),
     });
     await makeList(ctx);
     const res = await call(ctx, "POST", "/api/items/preview", OWNER, { url: PAGE });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ title: "Лампа", imageUrl: "https://shop.example/a.jpg", links: [PAGE] });
+    expect(await res.json()).toEqual({ title: "Лампа", imageUrl: "https://shop.example/a.jpg", priceUah: 1299, links: [PAGE] });
   });
 
   it("returns just the link when the shop can't be read, and 400 for http", async () => {

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import type { Env } from "../../worker/env";
 
@@ -6,7 +6,7 @@ import type { Env } from "../../worker/env";
 export function fakeD1(): D1Database {
   const db = new DatabaseSync(":memory:");
   db.exec("PRAGMA foreign_keys = ON;");
-  db.exec(readFileSync("migrations/0001_init.sql", "utf8"));
+  for (const f of readdirSync("migrations").filter((n) => n.endsWith(".sql")).sort()) db.exec(readFileSync(`migrations/${f}`, "utf8"));
   const stmt = (sql: string, args: unknown[] = []) => ({
     bind: (...a: unknown[]) => stmt(sql, a),
     async first<T>() {

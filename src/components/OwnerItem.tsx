@@ -6,6 +6,7 @@ import { copy } from "../copy";
 import { Tile } from "./Grid";
 import { HangTag, PictureOf } from "./HangTag";
 import { splitTags } from "./AddBar";
+import { priceFromInput } from "../lib/price";
 
 type Props = {
   item: Item;
@@ -84,10 +85,11 @@ function EditForm({ item, busy, onSave, onCancel }: { item: Item; busy: boolean;
   const [note, setNote] = useState(item.note);
   const [tags, setTags] = useState(item.tags.join(", "));
   const [hint, setHint] = useState(item.imageHint);
+  const [price, setPrice] = useState(item.priceUah ? String(item.priceUah) : "");
   const id = (f: string) => `edit-${f}-${item.id}`;
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    onSave({ title: title.trim(), note: note.trim(), tags: splitTags(tags), imageHint: hint.trim() });
+    onSave({ title: title.trim(), note: note.trim(), tags: splitTags(tags), imageHint: hint.trim(), priceUah: priceFromInput(price) });
   };
   return (
     <form className="tag editing" onSubmit={submit}>
@@ -97,6 +99,8 @@ function EditForm({ item, busy, onSave, onCancel }: { item: Item; busy: boolean;
       <textarea id={id("note")} value={note} maxLength={280} rows={2} onChange={(e) => setNote(e.target.value)} />
       <label htmlFor={id("tags")}>{copy.addTags}</label>
       <input id={id("tags")} value={tags} onChange={(e) => setTags(e.target.value)} />
+      <label htmlFor={id("price")}>{copy.price}</label>
+      <input id={id("price")} inputMode="numeric" autoComplete="off" value={price} onChange={(e) => setPrice(e.target.value)} />
       <label htmlFor={id("hint")}>{copy.addHint}</label>
       <input id={id("hint")} lang="en" value={hint} maxLength={120} onChange={(e) => setHint(e.target.value)} />
       <div className="row">

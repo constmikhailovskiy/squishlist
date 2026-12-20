@@ -20,6 +20,7 @@ export const copy = {
   addNote: "Коротко, навіщо",
   addTags: "Теги через кому",
   addHint: "Підказка для картинки, англійською",
+  price: "Ціна, грн",
   addHintHelp: "Наприклад: a brass desk lamp. Без неї малюємо за назвою.",
   addNoPicture: "Картинки на сторінці немає — згенеруємо.",
   addPictureLink: "Або посилання на картинку",

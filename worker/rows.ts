@@ -4,7 +4,7 @@ export type ItemRow = {
   id: string; list_id: string; position: number; title: string; note: string; links: string; tags: string;
   want_most: number; image_hint: string; image_key: string | null; image_kind: string | null;
   image_w: number | null; image_h: number | null; preview_key: string | null; preview_w: number | null;
-  preview_h: number | null; gen_n: number;
+  preview_h: number | null; gen_n: number; price_uah: number | null;
 };
 
 export type ListRow = { id: string; share_id: string; owner_hash: string; title: string };
@@ -23,6 +23,7 @@ export function toItem(r: ItemRow): Item {
     imageHint: r.image_hint,
     image,
     hasPreview: r.preview_key !== null,
+    priceUah: r.price_uah ?? null,
     position: r.position,
   };
 }

@@ -24,15 +24,17 @@ export type NewItem = {
   tags?: string[];
   wantMost?: boolean;
   imageHint?: string;
+  priceUah?: number;
   imageUrl?: string;
   imageW?: number;
   imageH?: number;
 };
-export type ItemPatch = Partial<Omit<NewItem, "imageUrl" | "imageW" | "imageH">> & {
+export type ItemPatch = Partial<Omit<NewItem, "imageUrl" | "imageW" | "imageH" | "priceUah">> & {
+  priceUah?: number | null;
   position?: number;
   useImage?: "preview" | "generated";
 };
-export type Preview = { title?: string; imageUrl?: string; links: string[] };
+export type Preview = { title?: string; imageUrl?: string; priceUah?: number; links: string[] };
 
 /** Методи — властивості об'єкта, щоб тести могли підмінити будь-який через vi.spyOn. */
 export const api = {

@@ -3,23 +3,8 @@ import type { AppEnv } from "./app";
 import { PreviewReq } from "../shared/schemas";
 import { requireDevice } from "./identity";
 import { readJson } from "./http";
-
-const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", "#39": "'", nbsp: " " };
-const decode = (s: string) =>
-  s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+\d*);/gi, (m, e: string) => {
-    if (e[0] === "#") {
-      const n = e[1]?.toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10);
-      return Number.isFinite(n) ? String.fromCodePoint(n) : m;
-    }
-    return ENTITIES[e.toLowerCase()] ?? m;
-  });
-
-/** Атрибути одного тегу: name="…" або name='…'. */
-function attrs(tag: string): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const m of tag.matchAll(/([a-zA-Z:-]+)\s*=\s*("([^"]*)"|'([^']*)')/g)) out[m[1]!.toLowerCase()] = decode(m[3] ?? m[4] ?? "");
-  return out;
-}
+import { attrs, decode } from "./html";
+import { parsePrice } from "./price";
 
 const httpsOnly = (src: string | undefined, base: string): string | undefined => {
   if (!src) return undefined;
@@ -117,12 +102,16 @@ export function registerPreviewRoutes(app: Hono<AppEnv>) {
       headers: { accept: "text/html", "user-agent": "Mozilla/5.0 (compatible; wishlist-preview/1.0)" },
     });
     let meta: { title?: string; image?: string } = {};
+    let priceUah: number | undefined;
     if (res && (res.headers.get("content-type") ?? "").includes("html")) {
-      meta = parseMeta(await headText(res, 1024 * 1024).catch(() => ""), body.url);
+      const html = await headText(res, 1024 * 1024).catch(() => "");
+      meta = parseMeta(html, body.url);
+      priceUah = parsePrice(html);
     }
     return c.json({
       ...(meta.title ? { title: meta.title.slice(0, 120) } : {}),
       ...(meta.image ? { imageUrl: meta.image } : {}),
+      ...(priceUah !== undefined ? { priceUah } : {}),
       links: [body.url],
     });
   });

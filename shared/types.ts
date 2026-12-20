@@ -11,6 +11,8 @@ export type Item = {
   imageHint: string;
   image: Picture | null;
   hasPreview: boolean;
+  /** Ціна в цілих гривнях, або null. */
+  priceUah: number | null;
   position: number;
 };
 

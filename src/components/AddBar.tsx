@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import type { Item } from "../../shared/types";
 import { api, type Preview } from "../lib/api";
 import { copy } from "../copy";
+import { priceFromInput } from "../lib/price";
 
 export const splitTags = (s: string) => s.split(",").map((t) => t.trim()).filter(Boolean);
 
@@ -13,13 +14,14 @@ export function AddBar({ onAdded }: { onAdded: (item: Item) => void }) {
   const [note, setNote] = useState("");
   const [tags, setTags] = useState("");
   const [hint, setHint] = useState("");
+  const [price, setPrice] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [msg, setMsg] = useState("");
   const [busy, setBusy] = useState(false);
 
   function reset() {
-    setUrl(""); setFound(null); setTitle(""); setNote(""); setTags(""); setHint(""); setImageUrl(""); setSize(null); setMsg("");
+    setUrl(""); setFound(null); setTitle(""); setNote(""); setTags(""); setHint(""); setPrice(""); setImageUrl(""); setSize(null); setMsg("");
   }
 
   async function find(e: FormEvent) {
@@ -31,6 +33,7 @@ export function AddBar({ onAdded }: { onAdded: (item: Item) => void }) {
       setFound(p);
       setTitle(p.title ?? "");
       setImageUrl(p.imageUrl ?? "");
+      setPrice(p.priceUah ? String(p.priceUah) : "");
       setSize(null);
       if (!p.title) setMsg(copy.previewFailed);
     } catch {
@@ -52,6 +55,7 @@ export function AddBar({ onAdded }: { onAdded: (item: Item) => void }) {
         links: found.links,
         tags: splitTags(tags),
         imageHint: hint.trim(),
+        ...(priceFromInput(price) !== null ? { priceUah: priceFromInput(price)! } : {}),
         ...(imageUrl ? { imageUrl, ...(size ? { imageW: size.w, imageH: size.h } : {}) } : {}),
       });
       onAdded(item);
@@ -92,6 +96,8 @@ export function AddBar({ onAdded }: { onAdded: (item: Item) => void }) {
             <textarea id="add-note" value={note} maxLength={280} rows={2} onChange={(e) => setNote(e.target.value)} />
             <label htmlFor="add-tags">{copy.addTags}</label>
             <input id="add-tags" value={tags} onChange={(e) => setTags(e.target.value)} />
+            <label htmlFor="add-price">{copy.price}</label>
+            <input id="add-price" inputMode="numeric" autoComplete="off" value={price} onChange={(e) => setPrice(e.target.value)} />
             {!imageUrl && (
               <>
                 <label htmlFor="add-hint">{copy.addHint}</label>

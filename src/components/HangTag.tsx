@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Item, Picture, Status } from "../../shared/types";
 import { copy } from "../copy";
+import { formatUah } from "../lib/price";
 
 /** Невеликий нахил бірки, стабільний для позиції: −2°…2°. */
 export function tilt(id: string): number {
@@ -35,6 +36,7 @@ export function HangTag({ item, status, front, back }: { item: Item; status?: St
         <div className="face front" aria-hidden={flipped || undefined}>
           <h2 className="title">{item.title}</h2>
           {item.note && <p className="note">{item.note}</p>}
+          {item.priceUah !== null && item.priceUah !== undefined && <p className="price">{formatUah(item.priceUah)}</p>}
           {item.tags.length > 0 && <p className="tags">{item.tags.map((t) => `#${t}`).join(" ")}</p>}
           <p className="links">
             {item.links

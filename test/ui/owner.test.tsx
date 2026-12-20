@@ -62,7 +62,7 @@ describe("owner page", () => {
   });
 
   it("adds an item from a link, with the picture's real size", async () => {
-    vi.spyOn(api, "preview").mockResolvedValue({ title: "Чайник", imageUrl: "https://cdn.example/k.jpg", links: ["https://shop.example/k"] });
+    vi.spyOn(api, "preview").mockResolvedValue({ title: "Чайник", imageUrl: "https://cdn.example/k.jpg", priceUah: 1299, links: ["https://shop.example/k"] });
     const create = vi.spyOn(api, "createItem").mockResolvedValue(item("d", 4, { title: "Чайник" }));
     show();
     await userEvent.type(await screen.findByLabelText(copy.addPlaceholder), "https://shop.example/k");
@@ -71,6 +71,7 @@ describe("owner page", () => {
     Object.defineProperty(img, "naturalWidth", { value: 800 });
     Object.defineProperty(img, "naturalHeight", { value: 1000 });
     fireEvent.load(img);
+    expect(screen.getByLabelText(copy.price)).toHaveValue("1299");
     await userEvent.type(screen.getByLabelText(copy.addTags), "Кухня, дім");
     await userEvent.click(screen.getByRole("button", { name: copy.addSave }));
     expect(create).toHaveBeenCalledWith({
@@ -79,6 +80,7 @@ describe("owner page", () => {
       links: ["https://shop.example/k"],
       tags: ["Кухня", "дім"],
       imageHint: "",
+      priceUah: 1299,
       imageUrl: "https://cdn.example/k.jpg",
       imageW: 800,
       imageH: 1000,
@@ -93,6 +95,38 @@ describe("owner page", () => {
     await userEvent.click(screen.getByRole("button", { name: copy.addFind }));
     expect(await screen.findByText(copy.addNoPicture)).toBeInTheDocument();
     expect(screen.getByLabelText(copy.addHint)).toBeInTheDocument();
+  });
+
+  it("lets me type a price when the shop had none, and sends none when left empty", async () => {
+    vi.spyOn(api, "preview").mockResolvedValue({ title: "Плед", links: ["https://shop.example/p"] });
+    const create = vi.spyOn(api, "createItem").mockResolvedValue(item("d", 4, { title: "Плед" }));
+    show();
+    await userEvent.type(await screen.findByLabelText(copy.addPlaceholder), "https://shop.example/p");
+    await userEvent.click(screen.getByRole("button", { name: copy.addFind }));
+    const price = await screen.findByLabelText(copy.price);
+    expect(price).toHaveValue("");
+    await userEvent.click(screen.getByRole("button", { name: copy.addSave }));
+    expect(create.mock.calls[0]?.[0]).not.toHaveProperty("priceUah");
+    await userEvent.type(await screen.findByLabelText(copy.addPlaceholder), "https://shop.example/p");
+    await userEvent.click(screen.getByRole("button", { name: copy.addFind }));
+    await userEvent.type(await screen.findByLabelText(copy.price), "2 450");
+    await userEvent.click(screen.getByRole("button", { name: copy.addSave }));
+    expect(create.mock.calls[1]?.[0]).toMatchObject({ priceUah: 2450 });
+  });
+
+  it("shows the price on the tag and clears it from the edit form", async () => {
+    vi.spyOn(api, "myList").mockResolvedValue({ shareId: SHARE, title: "", items: [item("p", 1, { title: "Лампа", priceUah: 12500 })] });
+    const patch = vi.spyOn(api, "patchItem").mockResolvedValue(item("p", 1, { title: "Лампа" }));
+    show();
+    const tile = await tileOf("Лампа");
+    expect(within(tile).getByText(/^12\s500 ₴$/)).toBeInTheDocument();
+    await userEvent.click(within(tile).getByRole("button", { name: copy.more }));
+    await userEvent.click(within(tile).getByRole("button", { name: copy.edit }));
+    const field = within(tile).getByLabelText(copy.price);
+    expect(field).toHaveValue("12500");
+    await userEvent.clear(field);
+    await userEvent.click(within(tile).getByRole("button", { name: copy.save }));
+    expect(patch).toHaveBeenCalledWith("p", expect.objectContaining({ priceUah: null }));
   });
 
   it("moves an item earlier by placing it between its new neighbours", async () => {

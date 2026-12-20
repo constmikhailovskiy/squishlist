@@ -13,6 +13,7 @@ export const item = (id: string, position: number, over: Partial<Item> = {}): It
   imageHint: "",
   image: { url: `/img/prev/${id}.jpg`, kind: "preview", w: 800, h: 1000 },
   hasPreview: true,
+  priceUah: null,
   position,
   ...over,
 });

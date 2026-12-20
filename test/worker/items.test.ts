@@ -76,6 +76,25 @@ describe("adding items", () => {
   });
 });
 
+describe("price in hryvnias", () => {
+  it("is stored on create, changed and cleared on edit, and absent by default", async () => {
+    const { ctx } = await owner();
+    const plain = (await (await create(ctx, base)).json()) as Item;
+    expect(plain.priceUah).toBeNull();
+    const priced = (await (await create(ctx, { ...base, priceUah: 1299 })).json()) as Item;
+    expect(priced.priceUah).toBe(1299);
+    const changed = (await (await call(ctx, "PATCH", `/api/items/${priced.id}`, OWNER, { priceUah: 1499 })).json()) as Item;
+    expect(changed.priceUah).toBe(1499);
+    const cleared = (await (await call(ctx, "PATCH", `/api/items/${priced.id}`, OWNER, { priceUah: null })).json()) as Item;
+    expect(cleared.priceUah).toBeNull();
+  });
+
+  it("refuses prices that aren't whole hryvnias between 1 and 10 000 000", async () => {
+    const { ctx } = await owner();
+    for (const priceUah of [0, -1, 12.5, 10_000_001]) expect((await create(ctx, { ...base, priceUah })).status).toBe(400);
+  });
+});
+
 describe("editing and deleting", () => {
   it("lets only the owner edit or delete", async () => {
     const { ctx } = await owner();

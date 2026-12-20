@@ -114,6 +114,13 @@ describe("visitor page", () => {
     expect((await tile("Річ a")).classList.contains("dim")).toBe(false);
   });
 
+  it("shows the price in hryvnias to visitors", async () => {
+    vi.spyOn(api, "share").mockResolvedValue({ title: "", isOwner: false, items: [{ ...v("a", 1, "available"), priceUah: 1299 }] });
+    show();
+    const a = await tile("Річ a");
+    expect(within(a).getByText(/^1\s299 ₴$/)).toBeInTheDocument();
+  });
+
   it("shows only https links, by host name", async () => {
     show();
     const a = await tile("Річ a");
