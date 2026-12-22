@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getDeviceKey, setDeviceKey } from "../lib/device";
 import { copy } from "../copy";
+import { Ring } from "./Ring";
 
 /** Ключ з #k= у адресі: прибираємо його з адреси, зберігаємо (питаємо, якщо тут уже інший), ведемо до свого списку. */
 export function Recover({ hashKey, onDone }: { hashKey: string; onDone?: () => void }) {
@@ -33,6 +34,7 @@ export function Recover({ hashKey, onDone }: { hashKey: string; onDone?: () => v
   if (!ask) return null;
   return (
     <main className="landing">
+      <Ring />
       <p className="note lead">{copy.replaceKeyWarning}</p>
       <div className="row">
         <button className="primary" onClick={() => setAsk(false)}>

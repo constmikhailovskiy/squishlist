@@ -1,6 +1,6 @@
 # список бажань
 
-A very small wishlist site, a sibling of Reshelved. Each person keeps one list and sends a fixed link to the people who might buy them something. Visitors see a masonry grid of items, each hanging a paper tag with a short note, tags and shop links, and can reserve an item so nobody buys it twice. The list's owner never learns what is reserved. The interface is in Ukrainian; titles and descriptions are shown in lowercase by design.
+A very small wishlist site, a sibling of Reshelved. Each person keeps one list and sends a fixed link to the people who might buy them something. Visitors see a masonry grid of items, each with a short note, a price and shop links, and can reserve an item so nobody buys it twice. The list's owner never learns what is reserved. The interface is in Ukrainian; titles and descriptions are shown in lowercase by design.
 
 ## How it works
 
@@ -10,9 +10,10 @@ A very small wishlist site, a sibling of Reshelved. Each person keeps one list a
 - **Edit link.** Your list page shows `/#k=<key>`. Opening it on another phone moves your list there. If that phone already has a key, it asks before replacing it, because the phone would lose its own list and reservations.
 - **Adding without a link.** "Без посилання" opens the same form with no shop: paste your own picture address, or leave it empty and a picture is generated.
 - **Adding.** Paste a product link. The Worker reads the page's Open Graph title and picture and copies the picture into R2, so visitors never load anything from the shop.
-- **Price.** The preview also reads a price from the shop's page (Open Graph product tags, JSON-LD offers, or `itemprop` microdata), but only when the currency is UAH. It is read once, kept in whole hryvnias, shown on the tag as `1 299 ₴`, and the owner can type, fix or clear it.
+- **Price.** The preview also reads a price from the shop's page (Open Graph product tags, JSON-LD offers, or `itemprop` microdata), but only when the currency is UAH. It is read once, kept in whole hryvnias, shown under the item as `1 299 ₴`, and the owner can type, fix or clear it.
 - **Generated pictures.** Items with no shop picture get one from Workers AI (`@cf/black-forest-labs/flux-1-schnell`) in a fixed half-abstract style. Owners can also ask for one on any item and switch back to the shop photo. An optional English "image hint" tells the model what to draw; without it the Ukrainian title is used. Limits: 10 a day per list and 30 a day for the whole site (UTC days).
 - **Clicking an item.** A click anywhere on an item opens its first link in a new tab; buttons, links and the owner menu keep their own behaviour. Items without links are not clickable.
+- **Look.** Silver page, Unbounded and Golos Text, one chrome ring, chrome buttons, electric blue for links and "yours". Shop photos on a white or transparent background lose it: the browser checks the pixels along the edge (`src/lib/cutout.ts`) and blends the photo into the page. Every other picture is a rounded card.
 - **Tags.** Visitors pick zero or more tags; matching items move to the top (more matches first), the rest stay below, dimmed. The choice is kept in the address (`#tags=…`).
 
 ## The reservation rule
@@ -65,9 +66,9 @@ Or connect the GitHub repository to Workers Builds with `pnpm build` as the buil
 ```
 worker/      Hono API: identity, lists, items, preview, generation, the visibility rule
 shared/      types and zod schemas used by both sides
-src/         React app: landing, owner page, visitor page, hang tags, masonry grid
+src/         React app: landing, owner page, visitor page, masonry grid
 migrations/  D1 schema
 test/        worker routes, pure rules (tag order, masonry), UI
 ```
 
-Limits: title 120 characters, note 280, image hint 120, 1–3 https links, up to 6 tags of 24 characters, pictures up to 5 MB (JPEG, PNG, WebP, GIF).
+Limits: title 120 characters, note 280, image hint 120, 0–3 https links, up to 6 tags of 24 characters, pictures up to 5 MB (JPEG, PNG, WebP, GIF).

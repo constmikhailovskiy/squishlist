@@ -8,12 +8,12 @@ importers:
 
   .:
     dependencies:
-      '@fontsource/jetbrains-mono':
+      '@fontsource/golos-text':
         specifier: ^5.3.1
         version: 5.3.1
-      '@fontsource/onest':
-        specifier: ^5.3.2
-        version: 5.3.2
+      '@fontsource/unbounded':
+        specifier: ^5.3.1
+        version: 5.3.1
       hono:
         specifier: ^4.13.19
         version: 4.13.27
@@ -590,11 +590,11 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@fontsource/jetbrains-mono@5.3.1':
-    resolution: {integrity: sha512-3OfoLKmS/+uhTMWUhJRlrzkw/1L0fFQ76nMa6KEa4XooF2vI1h8kFIf2G7LOt9GMiYnXWHBfFKwDjrpjqy/5bQ==}
+  '@fontsource/golos-text@5.3.1':
+    resolution: {integrity: sha512-/t2EtyLC18NR4LiE2r1vbUbcnJyVVovmIkiNZsc1e8xon1BR76xmHLzGiiclP8EP31Vfw2kfyEUpdtuFPvn7Vg==}
 
-  '@fontsource/onest@5.3.2':
-    resolution: {integrity: sha512-71KtKtNMC+9uKX7A6y4pOnfO9SKfiIb7zpOpTFme1ZnTo3V2kxgMrsw990kAogutUBUqW0kntA59ruDl/0z2pw==}
+  '@fontsource/unbounded@5.3.1':
+    resolution: {integrity: sha512-X1xvgcIEPHZ3CdsDlp/s7F8LNNg6IzuIuGKqd8QU6MHcrD9J2+AL3kcb/KO8M+4mS4aS9fEnKrEGWDt4sSK0Ew==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2159,9 +2159,9 @@ snapshots:
 
   '@exodus/bytes@1.16.0': {}
 
-  '@fontsource/jetbrains-mono@5.3.1': {}
+  '@fontsource/golos-text@5.3.1': {}
 
-  '@fontsource/onest@5.3.2': {}
+  '@fontsource/unbounded@5.3.1': {}
 
   '@img/colour@1.1.0': {}
 

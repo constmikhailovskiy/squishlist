@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { columns, rowSpan, tileAspect } from "../../src/lib/masonry";
+import { columnGap, columns, rowSpan, tileAspect } from "../../src/lib/masonry";
 
 describe("tileAspect", () => {
   it("follows the shop picture", () => {
@@ -22,9 +22,16 @@ describe("tileAspect", () => {
 });
 
 describe("rowSpan", () => {
-  it("counts 8px rows for the picture, the hang tag and the gap", () => {
+  it("counts 8px rows for the picture, the caption and the gap", () => {
     expect(rowSpan(300, 1, 0)).toBe(40);
     expect(rowSpan(300, 0.5, 80)).toBe(87);
+  });
+});
+
+describe("columnGap", () => {
+  it("is tight on phones and airy from 720px", () => {
+    expect(columnGap(375)).toBe(16);
+    expect(columnGap(720)).toBe(32);
   });
 });
 

@@ -4,7 +4,7 @@ import { api, ApiError, type ItemPatch } from "../lib/api";
 import { tileAspect } from "../lib/masonry";
 import { copy } from "../copy";
 import { Tile } from "./Grid";
-import { HangTag, mainLink, PictureOf } from "./HangTag";
+import { Caption, mainLink, PictureOf } from "./Caption";
 import { splitTags } from "./AddBar";
 import { priceFromInput } from "../lib/price";
 
@@ -73,7 +73,7 @@ export function OwnerItem({ item, onChange, onRemove, onMove }: Props) {
       {editing ? (
         <EditForm item={item} busy={busy} onCancel={() => setEditing(false)} onSave={async (p) => { if (await patch(p)) setEditing(false); }} />
       ) : (
-        <HangTag item={item} />
+        <Caption item={item} />
       )}
       {msg && <p className="error" role="status">{msg}</p>}
     </Tile>
@@ -92,7 +92,7 @@ function EditForm({ item, busy, onSave, onCancel }: { item: Item; busy: boolean;
     onSave({ title: title.trim(), note: note.trim(), tags: splitTags(tags), imageHint: hint.trim(), priceUah: priceFromInput(price) });
   };
   return (
-    <form className="tag editing" onSubmit={submit}>
+    <form className="editing" onSubmit={submit}>
       <label htmlFor={id("title")}>{copy.addTitle}</label>
       <input id={id("title")} value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} required />
       <label htmlFor={id("note")}>{copy.addNote}</label>

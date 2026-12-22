@@ -47,7 +47,7 @@ describe("visitor page", () => {
     expect(await screen.findByText("MY LIST")).toBeInTheDocument();
   });
 
-  it("shows each status on the hang tag", async () => {
+  it("shows each status under the item", async () => {
     show();
     const a = await tile("Річ a");
     expect(within(a).getByRole("button", { name: copy.reserve })).toBeEnabled();
@@ -58,6 +58,8 @@ describe("visitor page", () => {
     const c = await tile("Річ c");
     expect(within(c).getByText(copy.reservedByYou)).toBeInTheDocument();
     expect(within(c).getByRole("button", { name: copy.undo })).toBeInTheDocument();
+    expect(within(c).queryByText(copy.reserved)).toBeNull();
+    expect(within(a).queryByRole("button", { name: copy.undo })).toBeNull();
   });
 
   it("reserves, and undoes", async () => {
@@ -86,11 +88,11 @@ describe("visitor page", () => {
     show();
     await tile("Річ a");
     expect(titles()).toEqual(["Річ a", "Річ b", "Річ c", "Річ d"]);
-    await userEvent.click(screen.getByRole("button", { name: "#desk" }));
-    await userEvent.click(screen.getByRole("button", { name: "#books" }));
+    await userEvent.click(screen.getByRole("button", { name: "desk" }));
+    await userEvent.click(screen.getByRole("button", { name: "books" }));
     expect(titles()).toEqual(["Річ c", "Річ a", "Річ d", "Річ b"]);
     expect((await tile("Річ b")).classList.contains("dim")).toBe(true);
-    expect(screen.getByRole("button", { name: "#desk" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "desk" })).toHaveAttribute("aria-pressed", "true");
     expect(location.hash).toBe("#tags=desk,books");
   });
 
@@ -110,7 +112,7 @@ describe("visitor page", () => {
     await tile("Річ a");
     expect(titles()).toEqual(["Річ c", "Річ d", "Річ a", "Річ b"]);
     expect((await tile("Річ a")).classList.contains("dim")).toBe(true);
-    await userEvent.click(screen.getByRole("button", { name: "#desk" }));
+    await userEvent.click(screen.getByRole("button", { name: "desk" }));
     expect((await tile("Річ a")).classList.contains("dim")).toBe(false);
   });
 

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { api, ApiError } from "../lib/api";
 import { ensureDeviceKey, getDeviceKey } from "../lib/device";
 import { copy } from "../copy";
+import { Ring } from "./Ring";
 
 export function Landing() {
   const navigate = useNavigate();
@@ -33,6 +34,7 @@ export function Landing() {
 
   return (
     <main className="landing">
+      <Ring />
       <h1 className="title">{copy.appName}</h1>
       <p className="note lead">{copy.landingLine}</p>
       {hasList === true && (

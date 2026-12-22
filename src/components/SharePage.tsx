@@ -7,7 +7,8 @@ import { allTags, orderByTags } from "../lib/order";
 import { tileAspect } from "../lib/masonry";
 import { copy } from "../copy";
 import { Grid, Tile } from "./Grid";
-import { HangTag, mainLink, PictureOf } from "./HangTag";
+import { Caption, mainLink, PictureOf } from "./Caption";
+import { Ring } from "./Ring";
 
 /** Теги з адреси. Зламаний запис (#tags=%E0) — просто без тегів, а не порожня сторінка. */
 const readTags = () => {
@@ -67,13 +68,14 @@ export function SharePage() {
   return (
     <main className="page">
       <header className="head">
+        <Ring />
         <h1 className="title">{data.title || copy.untitled}</h1>
       </header>
       {tags.length > 0 && (
         <nav className="tagrow" aria-label={copy.tagsAll}>
           {tags.map((t) => (
-            <button key={t} className="pill" aria-pressed={active.includes(t)} onClick={() => toggle(t)}>
-              #{t}
+            <button key={t} className="filter" aria-pressed={active.includes(t)} onClick={() => toggle(t)}>
+              {t}
             </button>
           ))}
         </nav>
@@ -117,23 +119,21 @@ function VisitorTile({ shareId, item, dim, onStatus }: { shareId: string; item: 
     }
   }
 
-  const front =
+  const state =
     item.status === "available" ? (
-      <button className="reserve" disabled={busy} onClick={() => act("reserve")}>{copy.reserve}</button>
-    ) : null;
-  const back =
-    item.status === "mine" ? (
-      <>
-        <p className="stamp">{copy.reservedByYou}</p>
-        <button className="link-button" disabled={busy} onClick={() => act("undo")}>{copy.undo}</button>
-      </>
+      <button className="reserve primary" disabled={busy} onClick={() => act("reserve")}>{copy.reserve}</button>
+    ) : item.status === "mine" ? (
+      <div className="state mine">
+        <span>{copy.reservedByYou}</span>
+        <button disabled={busy} onClick={() => act("undo")}>{copy.undo}</button>
+      </div>
     ) : (
-      <p className="stamp">{copy.reserved}</p>
+      <p className="state">{copy.reserved}</p>
     );
 
   return (
     <Tile aspect={tileAspect(item)} wide={item.wantMost} dim={dim} picture={<PictureOf image={item.image} title={item.title} />} label={item.title} href={mainLink(item.links)}>
-      <HangTag item={item} status={item.status} front={front} back={back} />
+      <Caption item={item} status={item.status}>{state}</Caption>
       {msg && <p className="error" role="status">{msg}</p>}
     </Tile>
   );

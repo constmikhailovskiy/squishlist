@@ -12,8 +12,8 @@
     "db:migrate:local": "wrangler d1 migrations apply wishlist --local"
   },
   "dependencies": {
-    "@fontsource/jetbrains-mono": "^5.3.1",
-    "@fontsource/onest": "^5.3.2",
+    "@fontsource/golos-text": "^5.3.1",
+    "@fontsource/unbounded": "^5.3.1",
     "hono": "^4.13.19",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",

@@ -2,6 +2,8 @@ import type { Picture } from "../../shared/types";
 
 export const ROW_PX = 8;
 export const GAP_PX = 16;
+/** Відступ під плиткою. */
+export const TILE_GAP_PX = 44;
 
 const SHAPES = [3 / 4, 1, 4 / 3] as const;
 
@@ -23,9 +25,14 @@ export function tileAspect(item: { id: string; wantMost: boolean; image: Picture
   return SHAPES[hash(item.id) % SHAPES.length]!;
 }
 
-/** Скільки 8-піксельних рядків займає плитка: картинка + бірка + відступ знизу. */
+/** Скільки 8-піксельних рядків займає плитка: картинка + підпис + відступ знизу. */
 export function rowSpan(colWidth: number, aspect: number, captionHeight: number, rowPx = ROW_PX, gapPx = GAP_PX): number {
   return Math.ceil((colWidth / aspect + captionHeight + gapPx) / rowPx);
+}
+
+/** Відстань між колонками. */
+export function columnGap(width: number): number {
+  return width >= 720 ? 32 : GAP_PX;
 }
 
 export function columns(width: number): 2 | 3 | 4 {

@@ -8,6 +8,7 @@ import { AddBar } from "./AddBar";
 import { Grid } from "./Grid";
 import { OwnerItem } from "./OwnerItem";
 import { CopyField } from "./CopyField";
+import { Ring } from "./Ring";
 
 const byPosition = (a: Item, b: Item) => a.position - b.position;
 
@@ -24,12 +25,13 @@ export function movedPosition(items: Item[], id: string, dir: -1 | 1): number | 
 
 export function OwnerPage() {
   const [list, setList] = useState<ListView | null>(null);
+  const [title, setTitle] = useState("");
   const [state, setState] = useState<"loading" | "none" | "error" | "ok">("loading");
 
   useEffect(() => {
     if (!getDeviceKey()) return setState("none");
     api.myList().then(
-      (l) => { setList({ ...l, items: [...l.items].sort(byPosition) }); setState("ok"); },
+      (l) => { setList({ ...l, items: [...l.items].sort(byPosition) }); setTitle(l.title); setState("ok"); },
       (e) => setState(e instanceof ApiError && (e.status === 404 || e.status === 401) ? "none" : "error"),
     );
   }, []);
@@ -54,19 +56,31 @@ export function OwnerPage() {
   return (
     <main className="page">
       <header className="head">
+        <Ring />
         <h1 className="title">
           <label className="visually-hidden" htmlFor="list-title">{copy.myListTitlePlaceholder}</label>
-          <input
-            id="list-title"
-            className="title-input title"
-            defaultValue={list.title}
-            placeholder={copy.untitled}
-            maxLength={80}
-            onBlur={(e) => {
-              const t = e.currentTarget.value.trim();
-              if (t !== list.title) api.patchList(t).then((r) => setList((l) => (l ? { ...l, title: r.title } : l)), () => undefined);
-            }}
-          />
+          {/* Поле росте разом із назвою: невидимий двійник (::after) тримає висоту. */}
+          <span className="grow" data-value={title || copy.untitled}>
+            <textarea
+              id="list-title"
+              className="title"
+              rows={1}
+              value={title}
+              placeholder={copy.untitled}
+              maxLength={80}
+              onChange={(e) => setTitle(e.target.value.replace(/\s*\n\s*/g, " "))}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  e.currentTarget.blur();
+                }
+              }}
+              onBlur={() => {
+                const t = title.trim();
+                if (t !== list.title) api.patchList(t).then((r) => setList((l) => (l ? { ...l, title: r.title } : l)), () => undefined);
+              }}
+            />
+          </span>
         </h1>
       </header>
       <AddBar onAdded={(it) => setItems((xs) => [...xs, it])} />
